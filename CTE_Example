@@ -1,0 +1,27 @@
+WITH CTE_Employee_Sales AS
+(
+    SELECT
+        SalesPersonID,
+        SUM(Sales) AS TotalSales
+    FROM Sales.Orders
+    GROUP BY SalesPersonID
+)
+, CTE_Direct_Reports AS
+(
+    SELECT
+        ManagerID,
+        COUNT(*) AS DirectReports
+    FROM Sales.Employees
+    GROUP BY ManagerID
+)
+SELECT
+    e.EmployeeID,
+    e.FirstName,
+    COALESCE(ces.TotalSales, 0)    AS TotalSales,
+    COALESCE(cdr.DirectReports, 0) AS DirectReports
+FROM Sales.Employees AS e
+LEFT JOIN CTE_Employee_Sales AS ces
+    ON ces.SalesPersonID = e.EmployeeID
+LEFT JOIN CTE_Direct_Reports AS cdr
+    ON cdr.ManagerID = e.EmployeeID
+ORDER BY e.EmployeeID;
